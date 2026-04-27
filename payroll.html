@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบเงินเดือนอัตโนมัติ</title>
+<style>
+:root{
+  --primary:#1a56db;--primary-dark:#1e429f;
+  --success:#057a55;--danger:#c81e1e;--warning:#c27803;
+  --g50:#f9fafb;--g100:#f3f4f6;--g200:#e5e7eb;--g300:#d1d5db;
+  --g400:#9ca3af;--g500:#6b7280;--g700:#374151;--g900:#111827;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--g100);color:var(--g900);font-size:14px}
+.hdr{background:linear-gradient(135deg,var(--primary-dark),var(--primary));color:#fff;padding:13px 20px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 6px rgba(0,0,0,.2);flex-wrap:wrap;gap:8px}
+.hdr h1{font-size:17px;font-weight:700}
+.hdr .sub{font-size:11px;opacity:.8;margin-top:1px}
+.hdr-right{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.period{display:flex;gap:6px;align-items:center;font-size:13px;opacity:.9}
+.period select{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);color:#fff;padding:5px 8px;border-radius:6px;font-size:13px}
+.period select option{background:var(--primary-dark)}
+.lang-toggle{display:flex;gap:3px}
+.lang-btn{padding:4px 10px;border-radius:5px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:12px;font-weight:600;transition:.15s}
+.lang-btn.on{background:rgba(255,255,255,.35);border-color:rgba(255,255,255,.8)}
+.lang-btn:hover{background:rgba(255,255,255,.25)}
+.tabs{background:#fff;display:flex;border-bottom:2px solid var(--g200);overflow-x:auto;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.tab{padding:11px 18px;cursor:pointer;white-space:nowrap;font-weight:500;color:var(--g500);border-bottom:2px solid transparent;margin-bottom:-2px;transition:.15s;font-size:13px}
+.tab:hover{color:var(--primary);background:var(--g50)}
+.tab.on{color:var(--primary);border-bottom-color:var(--primary)}
+.pane{display:none;padding:18px;max-width:1320px;margin:0 auto}
+.pane.on{display:block}
+.card{background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.08);overflow:hidden;margin-bottom:16px}
+.card-hdr{padding:13px 16px;border-bottom:1px solid var(--g200);display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:14px}
+.card-body{padding:16px}
+.btn{padding:7px 13px;border-radius:6px;border:none;cursor:pointer;font-size:13px;font-weight:500;transition:.15s;display:inline-flex;align-items:center;gap:5px}
+.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:var(--primary-dark)}
+.btn-success{background:var(--success);color:#fff}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-outline{background:#fff;color:var(--g700);border:1px solid var(--g300)}.btn-outline:hover{background:var(--g50)}
+.btn-sm{padding:4px 9px;font-size:12px}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{background:var(--g50);padding:9px 11px;text-align:left;font-size:11px;font-weight:600;color:var(--g500);text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--g200);white-space:nowrap}
+td{padding:9px 11px;border-bottom:1px solid var(--g100);vertical-align:middle}
+tr:hover td{background:var(--g50)}
+tr:last-child td{border-bottom:none}
+.nr{text-align:right}.bold{font-weight:600}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:13px}
+.fg label{display:block;font-size:12px;font-weight:600;color:var(--g700);margin-bottom:3px}
+.fc{width:100%;padding:7px 9px;border:1px solid var(--g300);border-radius:6px;font-size:13px;transition:.15s}
+.fc:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(26,86,219,.1)}
+.ni{width:72px;padding:4px 5px;border:1px solid var(--g300);border-radius:4px;font-size:13px;text-align:center}
+.ni:focus{outline:none;border-color:var(--primary)}
+.badge{padding:2px 7px;border-radius:10px;font-size:11px;font-weight:600}
+.b-blue{background:#dbeafe;color:#1e40af}.b-green{background:#d1fae5;color:#065f46}
+.b-red{background:#fee2e2;color:#991b1b}.b-yellow{background:#fef3c7;color:#92400e}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-bottom:18px}
+.stat{background:#fff;border-radius:10px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,.08);border-left:4px solid var(--primary)}
+.stat.g{border-left-color:var(--success)}.stat.r{border-left-color:var(--danger)}.stat.y{border-left-color:var(--warning)}
+.stat-lbl{font-size:11px;color:var(--g500);margin-bottom:5px}.stat-val{font-size:21px;font-weight:700}
+.stat-sub{font-size:11px;color:var(--g400);margin-top:3px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:100;opacity:0;pointer-events:none;transition:.2s}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{background:#fff;border-radius:12px;padding:22px;width:92%;max-width:700px;max-height:90vh;overflow-y:auto;transform:scale(.95);transition:.2s}
+.overlay.open .modal{transform:scale(1)}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.modal-title{font-size:16px;font-weight:700}
+.modal-x{background:none;border:none;font-size:22px;cursor:pointer;color:var(--g400);line-height:1}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid var(--g200)}
+.sec-title{grid-column:1/-1;font-weight:700;font-size:13px;color:var(--primary);padding:10px 0 4px;border-top:1px solid var(--g200);margin-top:4px;display:flex;align-items:center;gap:6px}
+.chk-label{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;padding:6px 0;grid-column:1/-1}
+.chk-label input[type=checkbox]{width:15px;height:15px;cursor:pointer;accent-color:var(--primary)}
+.tax-note{grid-column:1/-1;font-size:11px;color:var(--g400);background:var(--g50);border-radius:6px;padding:8px 10px;line-height:1.6}
+.payslip{max-width:600px;margin:0 auto;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.ps-hdr{background:linear-gradient(135deg,var(--primary-dark),var(--primary));color:#fff;padding:18px 22px;text-align:center}
+.ps-co{font-size:17px;font-weight:700}.ps-sub{font-size:12px;opacity:.85;margin-top:3px}
+.ps-emp{padding:14px 22px;background:var(--g50);border-bottom:1px solid var(--g200);display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ps-il{font-size:11px;color:var(--g500)}.ps-iv{font-weight:600;font-size:13px}
+.ps-cols{display:grid;grid-template-columns:1fr 1fr}
+.ps-col{padding:14px 22px}.ps-col:first-child{border-right:1px solid var(--g200)}
+.ps-ct{font-size:11px;font-weight:700;color:var(--g500);text-transform:uppercase;letter-spacing:.5px;margin-bottom:9px}
+.ps-row{display:flex;justify-content:space-between;padding:3px 0;font-size:13px}
+.ps-row.tot{border-top:1px solid var(--g200);margin-top:7px;padding-top:7px;font-weight:700}
+.ps-net{background:var(--primary);color:#fff;padding:15px 22px;display:flex;justify-content:space-between;align-items:center}
+.ps-net-lbl{font-size:13px;opacity:.9}.ps-net-amt{font-size:22px;font-weight:700}
+.tax-summary{max-width:600px;margin:12px auto 0;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.tax-summary-hdr{padding:10px 16px;background:var(--g50);border-bottom:1px solid var(--g200);font-size:12px;font-weight:700;color:var(--g700);cursor:pointer;display:flex;justify-content:space-between}
+.tax-summary-body{padding:12px 16px;display:none}
+.tax-summary-body.open{display:block}
+.tax-row{display:flex;justify-content:space-between;padding:3px 0;font-size:12px;color:var(--g700)}
+.tax-row.total{font-weight:700;border-top:1px solid var(--g200);margin-top:6px;padding-top:6px}
+.chart-row{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+.chart-lbl{width:90px;font-size:12px;color:var(--g700);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chart-track{flex:1;background:var(--g200);border-radius:4px;height:19px;overflow:hidden}
+.chart-fill{height:100%;background:var(--primary);border-radius:4px;display:flex;align-items:center;padding-left:6px;transition:width .4s}
+.chart-fill.y{background:#f59e0b}.chart-txt{font-size:11px;color:#fff;white-space:nowrap}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:13px}
+.alert{padding:9px 13px;border-radius:6px;margin-bottom:12px;font-size:13px}
+.alert-info{background:#dbeafe;color:#1e40af;border:1px solid #bfdbfe}
+.empty{text-align:center;padding:36px;color:var(--g400)}.empty .ico{font-size:36px;margin-bottom:8px}
+.tcr{color:var(--success)}.tdr{color:var(--danger)}
+.sep{margin-left:auto;color:var(--g400);font-size:12px}
+@media(max-width:600px){
+  .ps-cols,.ps-emp{grid-template-columns:1fr}
+  .ps-col:first-child{border-right:none;border-bottom:1px solid var(--g200)}
+  .fgrid{grid-template-columns:1fr}
+  .hdr{flex-direction:column;align-items:flex-start}
+}
+@media print{
+  .hdr,.tabs,.toolbar,.no-print,.tax-summary{display:none!important}
+  .pane{display:block!important;padding:0}
+  .payslip{box-shadow:none}
+  .print-only{display:block!important}
+  .payslip::before{
+    content:'CONFIDENTIAL';position:fixed;top:50%;left:50%;
+    transform:translate(-50%,-50%) rotate(-45deg);
+    font-size:80px;font-weight:900;color:#000;opacity:.08;
+    pointer-events:none;z-index:9999;letter-spacing:8px;white-space:nowrap;
+  }
+}
+.print-only{display:none}
+.ps-bank{padding:6px 22px 0;font-size:12px;color:var(--g500)}
+.ps-words{padding:2px 22px 8px;font-size:12px;color:var(--g700);font-style:italic}
+.ps-sig{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:18px 22px;border-top:1px solid var(--g200);margin-top:8px}
+.ps-sig-block{text-align:center;font-size:12px;color:var(--g700);line-height:2}
+.ps-sig-line{border-bottom:1px solid var(--g700);width:140px;margin:0 auto 4px}
+/* details/summary accordion */
+details.form-section{grid-column:1/-1;margin-top:8px}
+details.form-section>summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--g700);padding:8px 10px;background:var(--g50);border-radius:6px;border:1px solid var(--g200);list-style:none;display:flex;align-items:center;gap:6px;user-select:none}
+details.form-section>summary::before{content:'▶';font-size:10px;transition:.15s;display:inline-block}
+details[open].form-section>summary::before{transform:rotate(90deg)}
+details[open].form-section>summary{color:var(--primary);border-color:var(--primary-dark)}
+details.form-section .detail-inner{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:13px;padding:12px 4px 4px}
+.field-err{font-size:11px;color:var(--danger);margin-top:2px;display:none}
+.field-err.show{display:block}
+/* cert preview */
+.cert-preview{background:#fff;border:1px solid var(--g300);border-radius:8px;padding:28px 32px;font-size:13px;line-height:2;max-width:680px;margin:0 auto;font-family:'Sarabun','Segoe UI',sans-serif}
+.cert-preview .cert-logo{text-align:center;margin-bottom:8px}
+.cert-preview .cert-logo img{max-height:60px}
+.cert-co{text-align:center;font-weight:700;font-size:15px}
+.cert-addr{text-align:center;font-size:12px;color:var(--g500)}
+.cert-docno{display:flex;justify-content:space-between;margin:12px 0 4px;font-size:13px}
+.cert-title{text-align:center;font-weight:700;font-size:15px;margin:12px 0 16px;text-decoration:underline}
+.cert-body{line-height:2.2;font-size:13px}
+.cert-sig{margin-top:28px;text-align:right;line-height:2}
+/* logo preview */
+#logoPreview{max-height:60px;border-radius:6px;margin-top:6px;display:none}
+/* signatory rows */
+.sig-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;margin-bottom:6px}
+/* email modal */
+#emailModal .modal{max-width:560px}
+
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div>
+    <h1 data-i18n="hdr.title">ระบบเงินเดือนอัตโนมัติ</h1>
+    <div class="sub" data-i18n="hdr.sub">Payroll Automation System</div>
+  </div>
+  <div class="hdr-right">
+    <div class="period">
+      <span data-i18n="hdr.period">งวดเดือน</span>:
+      <select id="selMonth" onchange="onPeriodChange()"></select>
+      <select id="selYear"  onchange="onPeriodChange()"></select>
+    </div>
+    <div class="lang-toggle">
+      <button class="lang-btn on" id="btn-th" onclick="setLang('th')">🇹🇭 TH</button>
+      <button class="lang-btn"    id="btn-en" onclick="setLang('en')">🇬🇧 EN</button>
+    </div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab on" onclick="sw('employees',this)" data-i18n="tab.emp">👥 พนักงาน</div>
+  <div class="tab"    onclick="sw('attendance',this)" data-i18n="tab.att">📋 บันทึกเวลา</div>
+  <div class="tab"    onclick="sw('payroll',this)"    data-i18n="tab.pay">💰 คำนวณเงินเดือน</div>
+  <div class="tab"    onclick="sw('payslip',this)"    data-i18n="tab.ps">🧾 ใบเงินเดือน</div>
+  <div class="tab"    onclick="sw('dashboard',this)"  data-i18n="tab.dash">📊 Dashboard</div>
+  <div class="tab"    onclick="sw('cert',this)"       data-i18n="tab.cert">📄 รับรองเงินเดือน</div>
+  <div class="tab"    onclick="sw('config',this)"     data-i18n="tab.cfg">⚙️ ตั้งค่า</div>
+</div>
+
+<!-- EMPLOYEES -->
+<div class="pane on" id="pane-employees">
+  <div class="toolbar">
+    <button class="btn btn-primary" onclick="openEmpModal()" data-i18n="emp.addBtn">+ เพิ่มพนักงาน</button>
+    <button class="btn btn-outline" onclick="loadSample()"   data-i18n="emp.sampleBtn">📥 ข้อมูลตัวอย่าง</button>
+    <span class="sep" id="empCount"></span>
+  </div>
+  <div class="card">
+    <div class="card-hdr">
+      <span data-i18n="emp.tableTitle">รายชื่อพนักงาน</span>
+      <input class="fc" style="width:200px" id="empSearch" data-i18n-ph="emp.search" placeholder="🔍 ค้นหา..." oninput="filterEmp(this.value)">
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th data-i18n="emp.col.id">รหัส</th>
+          <th data-i18n="emp.col.name">ชื่อ-นามสกุล</th>
+          <th data-i18n="emp.col.dept">แผนก</th>
+          <th data-i18n="emp.col.pos">ตำแหน่ง</th>
+          <th class="nr" data-i18n="emp.col.sal">เงินเดือน</th>
+          <th class="nr" data-i18n="emp.col.shift">ค่ากะ</th>
+          <th class="nr" data-i18n="emp.col.dili">เบี้ยขยัน</th>
+          <th data-i18n="emp.col.status">สถานะ</th>
+          <th data-i18n="emp.col.action">จัดการ</th>
+        </tr></thead>
+        <tbody id="empBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ATTENDANCE -->
+<div class="pane" id="pane-attendance">
+  <div class="alert alert-info"><span data-i18n="att.alert">บันทึกข้อมูลเข้างานสำหรับงวด:</span> <strong id="attPeriod"></strong></div>
+  <div class="card">
+    <div class="card-hdr">
+      <span data-i18n="att.tableTitle">บันทึกเวลา</span>
+      <button class="btn btn-success btn-sm" onclick="saveAtt()" data-i18n="att.saveBtn">💾 บันทึก</button>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th data-i18n="emp.col.id">รหัส</th>
+          <th data-i18n="emp.col.name">ชื่อพนักงาน</th>
+          <th style="text-align:center"><span data-i18n="att.col.ot">OT</span><br><small data-i18n="att.unit.hr">ชั่วโมง</small></th>
+          <th style="text-align:center"><span data-i18n="att.col.absent">ขาดงาน</span><br><small data-i18n="att.unit.day">วัน</small></th>
+          <th style="text-align:center"><span data-i18n="att.col.late">มาสาย</span><br><small data-i18n="att.unit.times">ครั้ง</small></th>
+          <th style="text-align:center"><span data-i18n="att.col.sick">ลาป่วย</span><br><small data-i18n="att.unit.day2">วัน</small></th>
+          <th style="text-align:center"><span data-i18n="att.col.personal">ลากิจ</span><br><small data-i18n="att.unit.day3">วัน</small></th>
+          <th style="text-align:center"><span data-i18n="att.col.maternity">ลาคลอด</span><br><small data-i18n="att.unit.day4">วัน</small></th>
+          <th style="text-align:center"><span data-i18n="att.col.bonus">โบนัส</span><br><small data-i18n="att.unit.thb">บาท</small></th>
+          <th style="text-align:center"><span data-i18n="att.col.comm">ค่าคอม</span><br><small data-i18n="att.unit.thb2">บาท</small></th>
+          <th style="text-align:center;color:var(--danger)"><span data-i18n="att.col.resignDays">วันทำงานจริง</span><br><small data-i18n="att.unit.resignDays">วัน (ลาออก)</small></th>
+          <th data-i18n="att.col.note">หมายเหตุ</th>
+        </tr></thead>
+        <tbody id="attBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- PAYROLL -->
+<div class="pane" id="pane-payroll">
+  <div class="toolbar">
+    <button class="btn btn-primary" onclick="calcPayroll()" data-i18n="pay.calcBtn">⚡ คำนวณเงินเดือน</button>
+    <button class="btn btn-outline" onclick="window.print()" data-i18n="pay.printBtn">🖨️ พิมพ์</button>
+    <button class="btn btn-outline" onclick="sendAllEmails()" data-i18n="pay.emailAllBtn">📧 ส่งทั้งหมด</button>
+    <span id="calcStatus" style="font-size:13px;color:var(--g500)"></span>
+  </div>
+  <div class="card">
+    <div class="card-hdr"><span data-i18n="pay.tableTitle">สรุปเงินเดือน</span> — <span id="payrollPeriod"></span></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th data-i18n="emp.col.id">รหัส</th>
+          <th data-i18n="emp.col.name">ชื่อพนักงาน</th>
+          <th data-i18n="emp.col.dept">แผนก</th>
+          <th class="nr" data-i18n="pay.col.sal">เงินเดือน</th>
+          <th class="nr" data-i18n="pay.col.ot">OT</th>
+          <th class="nr" data-i18n="pay.col.shift">ค่ากะ</th>
+          <th class="nr" data-i18n="pay.col.dili">เบี้ยขยัน</th>
+          <th class="nr" data-i18n="pay.col.bonus">โบนัส</th>
+          <th class="nr" data-i18n="pay.col.comm">ค่าคอม</th>
+          <th class="nr" style="color:var(--danger)" data-i18n="pay.col.absDed">หักขาด</th>
+          <th class="nr" style="color:var(--danger)" data-i18n="pay.col.lateDed">หักสาย</th>
+          <th class="nr" style="color:var(--danger)" data-i18n="pay.col.resignDed">หักลาออก</th>
+          <th class="nr" style="color:var(--danger)" data-i18n="pay.col.sso">ประกันสังคม</th>
+          <th class="nr" style="color:var(--danger)" data-i18n="pay.col.tax">ภาษี</th>
+          <th class="nr" style="color:var(--success)" data-i18n="pay.col.net">เงินสุทธิ</th>
+        </tr></thead>
+        <tbody id="payBody"></tbody>
+        <tfoot id="payFoot"></tfoot>
+      </table>
+    </div>
+  </div>
+  <div id="resignSummary"></div>
+</div>
+
+<!-- PAYSLIP -->
+<div class="pane" id="pane-payslip">
+  <div class="toolbar no-print">
+    <select class="fc" id="psEmp" style="width:280px" onchange="renderPayslip()"></select>
+    <button class="btn btn-primary" onclick="window.print()" data-i18n="ps.printBtn">🖨️ พิมพ์</button>
+    <button class="btn btn-outline" onclick="openEmailModal()" data-i18n="ps.emailBtn">📧 ส่งเมล</button>
+  </div>
+  <div id="psContent"></div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="pane" id="pane-dashboard">
+  <div class="stats" id="dashStats"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <div class="card">
+      <div class="card-hdr" data-i18n="dash.deptChart">ต้นทุนแต่ละแผนก</div>
+      <div class="card-body" id="deptChart"></div>
+    </div>
+    <div class="card">
+      <div class="card-hdr" data-i18n="dash.otChart">Top 5 OT สูงสุด</div>
+      <div class="card-body" id="otChart"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SALARY CERTIFICATE -->
+<div class="pane" id="pane-cert">
+  <div style="display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start">
+    <div class="card">
+      <div class="card-hdr" data-i18n="cert.title">📄 ออกหนังสือรับรองเงินเดือน</div>
+      <div class="card-body">
+        <div class="fgrid" style="grid-template-columns:1fr">
+          <div class="fg">
+            <label data-i18n="cert.emp">พนักงาน</label>
+            <select class="fc" id="cert_emp" onchange="renderCert()"></select>
+          </div>
+          <div class="fg">
+            <label data-i18n="cert.purpose">วัตถุประสงค์</label>
+            <select class="fc" id="cert_purpose" onchange="renderCert()">
+              <option value="ขอวีซ่า">ขอวีซ่า</option>
+              <option value="กู้เงิน">กู้เงิน</option>
+              <option value="เช่าบ้าน">เช่าบ้าน</option>
+              <option value="อื่นๆ">อื่นๆ</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label data-i18n="cert.lang">ภาษา</label>
+            <select class="fc" id="cert_lang" onchange="renderCert()">
+              <option value="TH">ภาษาไทย (TH)</option>
+              <option value="EN">ภาษาอังกฤษ (EN)</option>
+              <option value="BOTH">ทั้งคู่</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label data-i18n="cert.issueDate">วันที่ออกเอกสาร</label>
+            <input class="fc" id="cert_issue_date" type="date" onchange="renderCert()">
+          </div>
+          <div class="fg">
+            <label data-i18n="cert.docNo">เลขที่เอกสาร</label>
+            <input class="fc" id="cert_doc_no" oninput="renderCert()">
+          </div>
+          <div class="fg">
+            <label data-i18n="cert.signatory">ผู้ลงนาม (ชื่อ)</label>
+            <input class="fc" id="cert_signatory" placeholder="นาย ..." oninput="renderCert()">
+          </div>
+          <div class="fg">
+            <label data-i18n="cert.sigPos">ตำแหน่งผู้ลงนาม</label>
+            <input class="fc" id="cert_sig_pos" placeholder="ผู้จัดการฝ่ายบุคคล" oninput="renderCert()">
+          </div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:14px;width:100%" onclick="printCert()" data-i18n="cert.printBtn">🖨️ พิมพ์หนังสือรับรอง</button>
+      </div>
+    </div>
+    <div id="certPreview" style="min-height:200px"></div>
+  </div>
+</div>
+
+<!-- CONFIG -->
+<div class="pane" id="pane-config">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <div class="card">
+      <div class="card-hdr" data-i18n="cfg.coTitle">ข้อมูลบริษัท</div>
+      <div class="card-body">
+        <div class="fgrid" style="grid-template-columns:1fr">
+          <div class="fg"><label data-i18n="cfg.co">ชื่อบริษัท</label><input class="fc" id="cfg_co" data-i18n-ph="cfg.coP" placeholder="บริษัท ABC จำกัด"></div>
+          <div class="fg"><label data-i18n="cfg.addr">ที่อยู่</label><input class="fc" id="cfg_addr"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hdr" data-i18n="cfg.calcTitle">ตั้งค่าการคำนวณ</div>
+      <div class="card-body">
+        <div class="fgrid" style="grid-template-columns:1fr">
+          <div class="fg"><label data-i18n="cfg.days">วันทำงาน/เดือน</label><input class="fc" id="cfg_days" type="number" value="30"></div>
+          <div class="fg"><label data-i18n="cfg.hrs">ชั่วโมงทำงาน/วัน</label><input class="fc" id="cfg_hrs" type="number" value="8"></div>
+          <div class="fg"><label data-i18n="cfg.ot">อัตรา OT (x ค่าแรง/ชม.)</label><input class="fc" id="cfg_ot" type="number" step="0.1" value="1.5"></div>
+          <div class="fg"><label data-i18n="cfg.late">หักมาสาย (บาท/ครั้ง)</label><input class="fc" id="cfg_late" type="number" value="100"></div>
+          <div class="fg"><label data-i18n="cfg.ssoR">อัตราประกันสังคม (%)</label><input class="fc" id="cfg_ssoR" type="number" step="0.1" value="5"></div>
+          <div class="fg"><label data-i18n="cfg.ssoM">ฐานสูงสุด ปกส. (บาท) — 17,000 = สูงสุด 850 บาท</label><input class="fc" id="cfg_ssoM" type="number" value="17000"></div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:14px" onclick="saveCfg()" data-i18n="cfg.save">💾 บันทึกการตั้งค่า</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Employee -->
+<div class="overlay" id="empModal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-title" id="modalTitle">เพิ่มพนักงาน</div>
+      <button class="modal-x" onclick="closeModal()">×</button>
+    </div>
+    <div class="fgrid">
+      <!-- ข้อมูลทั่วไป -->
+      <div class="fg"><label data-i18n="modal.id">รหัสพนักงาน *</label><input class="fc" id="f_id" placeholder="EMP001"></div>
+      <div class="fg"><label data-i18n="modal.name">ชื่อ-นามสกุล (ไทย) *</label><input class="fc" id="f_name" placeholder="นาย สมชาย ใจดี"></div>
+      <div class="fg"><label data-i18n="modal.nameEn">ชื่อ-นามสกุล (อังกฤษ) *</label><input class="fc" id="f_name_en" placeholder="Mr. Somchai Chaiydee"></div>
+      <div class="fg"><label data-i18n="modal.dept">แผนก</label><input class="fc" id="f_dept"></div>
+      <div class="fg"><label data-i18n="modal.pos">ตำแหน่ง</label><input class="fc" id="f_pos"></div>
+      <div class="fg"><label data-i18n="modal.salProbation">เงินเดือนช่วงทดลองงาน (บาท) *</label><input class="fc" id="f_sal_probation" type="number" placeholder="12000"></div>
+      <div class="fg"><label data-i18n="modal.salRegular">เงินเดือนหลังผ่านทดลองงาน (บาท) *</label><input class="fc" id="f_sal_regular" type="number" placeholder="15000"></div>
+      <div class="fg"><label data-i18n="modal.probationStatus">สถานะทดลองงาน</label>
+        <select class="fc" id="f_probation_status">
+          <option value="probation" data-i18n="modal.probation">ช่วงทดลองงาน</option>
+          <option value="regular"   data-i18n="modal.regular">ผ่านทดลองงาน</option>
+        </select>
+      </div>
+      <div class="fg"><label data-i18n="modal.shift">ค่ากะ (บาท/เดือน)</label><input class="fc" id="f_shift" type="number" value="0"></div>
+      <div class="fg"><label data-i18n="modal.dili">เบี้ยขยัน (บาท/เดือน)</label><input class="fc" id="f_dili" type="number" value="0"></div>
+      <div class="fg"><label data-i18n="modal.type">ประเภทพนักงาน</label>
+        <select class="fc" id="f_type">
+          <option value="full"     data-i18n="modal.full">พนักงานประจำ</option>
+          <option value="part"     data-i18n="modal.part">พาร์ทไทม์</option>
+          <option value="contract" data-i18n="modal.contract">สัญญาจ้าง</option>
+        </select>
+      </div>
+      <div class="fg"><label data-i18n="modal.status">สถานะ</label>
+        <select class="fc" id="f_status">
+          <option value="active"   data-i18n="emp.active">ทำงานอยู่</option>
+          <option value="inactive" data-i18n="emp.inactive">ออกแล้ว</option>
+        </select>
+      </div>
+      <div class="fg" style="grid-column:1/-1">
+        <label class="chk-label">
+          <input type="checkbox" id="f_resign_sudden">
+          <span data-i18n="modal.resignSudden">ลาออกกะทันหัน (หักเงินเดือนครึ่งเดือน)</span>
+        </label>
+      </div>
+
+      <!-- ── ข้อมูลส่วนตัว ── -->
+      <details class="form-section">
+        <summary data-i18n="modal.secPersonal">👤 ข้อมูลส่วนตัว (Personal)</summary>
+        <div class="detail-inner">
+          <div class="fg">
+            <label data-i18n="modal.title">คำนำหน้า</label>
+            <select class="fc" id="f_title">
+              <option value="">-- เลือก --</option>
+              <option value="นาย">นาย</option>
+              <option value="นาง">นาง</option>
+              <option value="นางสาว">นางสาว</option>
+              <option value="Mr.">Mr.</option>
+              <option value="Ms.">Ms.</option>
+              <option value="Mrs.">Mrs.</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label data-i18n="modal.nationalId">เลขบัตรประชาชน (13 หลัก)</label>
+            <input class="fc" id="f_national_id" maxlength="13" placeholder="1234567890123" oninput="validateNationalId(this)">
+            <div class="field-err" id="err_national_id" data-i18n="modal.errNationalId">เลขบัตรประชาชนไม่ถูกต้อง</div>
+          </div>
+          <div class="fg">
+            <label data-i18n="modal.dob">วันเกิด</label>
+            <input class="fc" id="f_dob" type="date">
+          </div>
+          <div class="fg" style="grid-column:1/-1">
+            <label data-i18n="modal.address">ที่อยู่ตามบัตร ปชช.</label>
+            <input class="fc" id="f_address" placeholder="เลขที่ ถนน ตำบล อำเภอ จังหวัด รหัสไปรษณีย์">
+          </div>
+          <div class="fg">
+            <label data-i18n="modal.startDate">วันเริ่มงาน</label>
+            <input class="fc" id="f_start_date" type="date">
+          </div>
+        </div>
+      </details>
+
+      <!-- ── ข้อมูลติดต่อ ── -->
+      <details class="form-section">
+        <summary data-i18n="modal.secContact">📞 ข้อมูลติดต่อ (Contact)</summary>
+        <div class="detail-inner">
+          <div class="fg">
+            <label data-i18n="modal.phone">เบอร์โทรศัพท์ (10 หลัก)</label>
+            <input class="fc" id="f_phone" maxlength="10" placeholder="0812345678" oninput="validatePhone(this)">
+            <div class="field-err" id="err_phone" data-i18n="modal.errPhone">เบอร์โทรต้องขึ้นต้นด้วย 0 และมี 10 หลัก</div>
+          </div>
+          <div class="fg">
+            <label data-i18n="modal.email">อีเมล</label>
+            <input class="fc" id="f_email" type="email" placeholder="example@email.com" oninput="validateEmail(this)">
+            <div class="field-err" id="err_email" data-i18n="modal.errEmail">รูปแบบอีเมลไม่ถูกต้อง</div>
+          </div>
+          <div class="fg">
+            <label data-i18n="modal.lineId">LINE ID (ไม่บังคับ)</label>
+            <input class="fc" id="f_line_id" placeholder="@lineid">
+          </div>
+        </div>
+      </details>
+
+      <!-- ── ข้อมูลการเงิน ── -->
+      <details class="form-section">
+        <summary data-i18n="modal.secBanking">🏦 ข้อมูลการเงิน (Banking)</summary>
+        <div class="detail-inner">
+          <div class="fg">
+            <label data-i18n="modal.bank">ธนาคาร</label>
+            <select class="fc" id="f_bank">
+              <option value="KBANK">กสิกรไทย (KBANK)</option>
+              <option value="SCB">ไทยพาณิชย์ (SCB)</option>
+              <option value="BBL">กรุงเทพ (BBL)</option>
+              <option value="KTB">กรุงไทย (KTB)</option>
+              <option value="BAY">กรุงศรีอยุธยา (BAY)</option>
+              <option value="UOB">ยูโอบี (UOB)</option>
+              <option value="CIMB">ซีไอเอ็มบี (CIMB)</option>
+              <option value="TTB">ทหารไทยธนชาต (TTB)</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label data-i18n="modal.bankAcc">เลขที่บัญชี (10 หลัก)</label>
+            <input class="fc" id="f_bank_acc" maxlength="10" placeholder="1234567890" oninput="validateBankAcc(this)">
+            <div class="field-err" id="err_bank_acc" data-i18n="modal.errBankAcc">เลขที่บัญชีต้องมี 10 หลัก</div>
+          </div>
+          <div class="fg">
+            <label data-i18n="modal.bankName">ชื่อบัญชี</label>
+            <input class="fc" id="f_bank_name" placeholder="ชื่อ-นามสกุล">
+          </div>
+          <div class="fg">
+            <label data-i18n="modal.ssoId">เลขประกันสังคม</label>
+            <input class="fc" id="f_sso_id" placeholder="0000000000000">
+          </div>
+        </div>
+      </details>
+
+      <!-- ── ลดหย่อนภาษี ── -->
+      <div class="sec-title" data-i18n="tax.section">📋 ลดหย่อนภาษี (กรมสรรพากร)</div>
+
+      <div class="fg" style="grid-column:1/-1">
+        <div class="tax-note" data-i18n="tax.note">
+          ค่าลดหย่อนส่วนตัว 60,000 บาท คำนวณอัตโนมัติ · กรอกเฉพาะรายการที่มีสิทธิ์ · อ้างอิงแบบ ภ.ง.ด.91 กรมสรรพากร
+        </div>
+      </div>
+
+      <label class="chk-label">
+        <input type="checkbox" id="f_spouse">
+        <span data-i18n="tax.spouse">มีคู่สมรสที่ไม่มีเงินได้ (+60,000 บาท)</span>
+      </label>
+
+      <div class="fg" style="grid-column:1/-1">
+        <label data-i18n="tax.children">บุตรที่มีสิทธิ์ลดหย่อนภาษี</label>
+        <div id="childrenList" style="margin-top:8px">
+          <!-- บุตรจะถูกเพิ่มที่นี่แบบ dynamic -->
+        </div>
+        <button class="btn btn-outline btn-sm" style="margin-top:8px" onclick="addChild()" data-i18n="modal.addChild">+ เพิ่มบุตร</button>
+      </div>
+      <div class="fg"><label data-i18n="tax.parents">บิดามารดาที่อุปการะ (x30,000, สูงสุด 4)</label>
+        <input class="fc" id="f_parents" type="number" min="0" max="4" value="0"></div>
+      <div class="fg"><label data-i18n="tax.lifeins">เบี้ยประกันชีวิต/ปี (สูงสุด 100,000)</label>
+        <input class="fc" id="f_lifeins" type="number" min="0" value="0"></div>
+      <div class="fg"><label data-i18n="tax.healthins">เบี้ยประกันสุขภาพ/ปี (สูงสุด 25,000)</label>
+        <input class="fc" id="f_healthins" type="number" min="0" value="0"></div>
+      <div class="fg"><label data-i18n="tax.pvd">กองทุนสำรองเลี้ยงชีพ/ปี (สูงสุด 500,000)</label>
+        <input class="fc" id="f_pvd" type="number" min="0" value="0"></div>
+      <div class="fg"><label data-i18n="tax.rmf">กองทุน RMF/ปี (30% รายได้, สูงสุด 500,000)</label>
+        <input class="fc" id="f_rmf" type="number" min="0" value="0"></div>
+      <div class="fg"><label data-i18n="tax.ssf">กองทุน SSF/ปี (30% รายได้, สูงสุด 200,000)</label>
+        <input class="fc" id="f_ssf" type="number" min="0" value="0"></div>
+      <div class="fg"><label data-i18n="tax.homeloan">ดอกเบี้ยเงินกู้บ้าน/ปี (สูงสุด 100,000)</label>
+        <input class="fc" id="f_homeloan" type="number" min="0" value="0"></div>
+      <div class="fg"><label data-i18n="tax.donation">เงินบริจาค/ปี (สูงสุด 10% เงินได้)</label>
+        <input class="fc" id="f_donation" type="number" min="0" value="0"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal()" data-i18n="modal.cancel">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="saveEmp()"   data-i18n="modal.save">💾 บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════
+// TRANSLATIONS
+// ══════════════════════════════════════════════════
+const TR = {
+th:{
+  'hdr.title':'ระบบเงินเดือนอัตโนมัติ','hdr.sub':'Payroll Automation System','hdr.period':'งวดเดือน',
+  'tab.emp':'👥 พนักงาน','tab.att':'📋 บันทึกเวลา','tab.pay':'💰 คำนวณเงินเดือน',
+  'tab.ps':'🧾 ใบเงินเดือน','tab.dash':'📊 Dashboard','tab.cfg':'⚙️ ตั้งค่า',
+  'emp.addBtn':'+ เพิ่มพนักงาน','emp.sampleBtn':'📥 ข้อมูลตัวอย่าง','emp.search':'🔍 ค้นหา...',
+  'emp.tableTitle':'รายชื่อพนักงาน','emp.col.id':'รหัส','emp.col.name':'ชื่อ-นามสกุล',
+  'emp.col.dept':'แผนก','emp.col.pos':'ตำแหน่ง','emp.col.sal':'เงินเดือน',
+  'emp.col.shift':'ค่ากะ','emp.col.dili':'เบี้ยขยัน','emp.col.status':'สถานะ','emp.col.action':'จัดการ',
+  'emp.active':'ทำงานอยู่','emp.inactive':'ออกแล้ว','emp.count':'พนักงานทั้งหมด','emp.ppl':'คน',
+  'att.alert':'บันทึกข้อมูลเข้างานสำหรับงวด:','att.tableTitle':'บันทึกเวลา','att.saveBtn':'💾 บันทึก',
+  'att.col.ot':'OT','att.col.absent':'ขาดงาน','att.col.late':'มาสาย','att.col.sick':'ลาป่วย',
+  'att.col.personal':'ลากิจ','att.col.maternity':'ลาคลอด','att.col.bonus':'โบนัส','att.col.comm':'ค่าคอม','att.col.note':'หมายเหตุ',
+  'att.unit.hr':'ชั่วโมง','att.unit.day':'วัน','att.unit.day2':'วัน','att.unit.day3':'วัน','att.unit.day4':'วัน',
+  'att.unit.times':'ครั้ง','att.unit.thb':'บาท','att.unit.thb2':'บาท',
+  'att.col.resignDays':'วันทำงานจริง','att.unit.resignDays':'วัน (ลาออก)',
+  'att.saved':'✅ บันทึกแล้ว',
+  'pay.calcBtn':'⚡ คำนวณเงินเดือน','pay.printBtn':'🖨️ พิมพ์','pay.tableTitle':'สรุปเงินเดือน',
+  'pay.col.sal':'เงินเดือน','pay.col.ot':'OT','pay.col.shift':'ค่ากะ','pay.col.dili':'เบี้ยขยัน',
+  'pay.col.bonus':'โบนัส','pay.col.comm':'ค่าคอม','pay.col.absDed':'หักขาด','pay.col.lateDed':'หักสาย','pay.col.resignDed':'หักลาออก',
+  'pay.col.sso':'ประกันสังคม','pay.col.tax':'ภาษี','pay.col.net':'เงินสุทธิ',
+  'resign.summary':'⚠️ สรุปพนักงานลาออกกะทันหัน',
+  'resign.salFull':'เงินเดือนเต็ม','resign.daysWorked':'วันทำงานจริง','resign.salProRata':'เงินเดือนที่ได้รับ (Pro-Rata)',
+  'resign.ded':'หักลาออกกะทันหัน (ครึ่งเดือน)',
+  'resign.note':'เงินเดือน Pro-Rata = เงินเดือนเต็ม ÷ วันทำงาน/เดือน × วันที่ทำงานจริง','resign.probNote':'ช่วงทดลองงาน → ใช้เงินเดือนทดลองงาน · ผ่านทดลองงาน → ใช้เงินเดือนประจำ',
+  'ps.resignDed':'หักลาออกกะทันหัน',
+  'pay.total':'รวมทั้งหมด','pay.calced':'✅ คำนวณแล้ว','pay.ppl':'คน',
+  'pay.empty':'กดปุ่ม "คำนวณเงินเดือน" เพื่อเริ่มต้น',
+  'ps.printBtn':'🖨️ พิมพ์','ps.select':'-- เลือกพนักงาน --','ps.slip':'ใบสรุปเงินเดือน (Pay Slip)',
+  'ps.empId':'รหัสพนักงาน','ps.name':'ชื่อ-นามสกุล','ps.dept':'แผนก','ps.pos':'ตำแหน่ง',
+  'ps.income':'รายรับ','ps.deduction':'รายการหัก','ps.totalIn':'รวมรายรับ','ps.totalDed':'รวมรายการหัก',
+  'ps.net':'💰 เงินได้สุทธิ (Net Pay)','ps.baht':'บาท',
+  'ps.salary':'เงินเดือนพื้นฐาน','ps.ot':'ค่าโอที','ps.shift':'ค่ากะ','ps.dili':'เบี้ยขยัน',
+  'ps.bonus':'โบนัส','ps.comm':'ค่าคอมมิชชั่น','ps.absDed':'หักขาดงาน','ps.lateDed':'หักมาสาย',
+  'ps.sso':'ประกันสังคม','ps.tax':'ภาษีเงินได้ (ประมาณการ)','ps.note':'หมายเหตุ',
+  'ps.hrs':'ชม.','ps.days':'วัน','ps.times':'ครั้ง',
+  'ps.noCalc':'กรุณาคำนวณเงินเดือน','ps.noCalcSfx':'ก่อน',
+  'ps.taxTitle':'📊 สรุปการคำนวณภาษีเงินได้','ps.taxShow':'▼ แสดง','ps.taxHide':'▲ ซ่อน',
+  'ps.annualGross':'เงินได้พึงประเมิน/ปี','ps.expDed':'หัก ค่าใช้จ่าย (50%, สูงสุด 100,000)',
+  'ps.annualSSO':'หัก ประกันสังคม/ปี','ps.totalAllow':'หัก ค่าลดหย่อนรวม','ps.taxable':'เงินได้สุทธิ/ปี',
+  'ps.annualTax':'ภาษี/ปี','ps.monthlyTax':'ภาษีเดือนนี้',
+  'dash.totalSal':'เงินเดือนรวม (พื้นฐาน)','dash.totalNet':'เงินสุทธิรวม (Net Pay)',
+  'dash.totalOT':'OT รวม','dash.totalDed':'รายการหักรวม','dash.avgSal':'เงินเดือนเฉลี่ย/คน',
+  'dash.deptChart':'ต้นทุนแต่ละแผนก','dash.otChart':'Top 5 OT สูงสุด',
+  'dash.ppl':'คน','dash.afterDed':'หลังหักทุกรายการ','dash.allEmp':'รวมทุกคน',
+  'dash.ssotax':'SS + ภาษี + ขาด/สาย','dash.perPerson':'ต่อคน',
+  'dash.noOT':'ไม่มี OT เดือนนี้','dash.noData':'กรุณาคำนวณเงินเดือนก่อนดู Dashboard',
+  'cfg.coTitle':'ข้อมูลบริษัท','cfg.calcTitle':'ตั้งค่าการคำนวณ',
+  'cfg.co':'ชื่อบริษัท','cfg.coP':'บริษัท ABC จำกัด','cfg.addr':'ที่อยู่',
+  'cfg.days':'วันทำงาน/เดือน (หารค่าจ้างรายวัน)','cfg.hrs':'ชั่วโมงทำงาน/วัน',
+  'cfg.ot':'อัตรา OT (x ค่าแรง/ชม.)','cfg.late':'หักมาสาย (บาท/ครั้ง)',
+  'cfg.ssoR':'อัตราประกันสังคม (%)','cfg.ssoM':'ฐานสูงสุด ปกส. (บาท) — 17,000 = สูงสุด 850 บาท',
+  'cfg.save':'💾 บันทึกการตั้งค่า','cfg.saved':'บันทึกการตั้งค่าเรียบร้อย',
+  'modal.addEmp':'เพิ่มพนักงานใหม่','modal.editEmp':'แก้ไขพนักงาน',
+  'modal.id':'รหัสพนักงาน *','modal.name':'ชื่อ-นามสกุล (ไทย) *','modal.nameEn':'ชื่อ-นามสกุล (อังกฤษ) *','modal.dept':'แผนก','modal.pos':'ตำแหน่ง',
+  'modal.salProbation':'เงินเดือนช่วงทดลองงาน (บาท) *','modal.salRegular':'เงินเดือนหลังผ่านทดลองงาน (บาท) *',
+  'modal.probationStatus':'สถานะทดลองงาน','modal.probation':'ช่วงทดลองงาน','modal.regular':'ผ่านทดลองงาน',
+  'modal.resignSudden':'ลาออกกะทันหัน','modal.shift':'ค่ากะ (บาท/เดือน)','modal.dili':'เบี้ยขยัน (บาท/เดือน)',
+  'modal.type':'ประเภทพนักงาน','modal.full':'พนักงานประจำ','modal.part':'พาร์ทไทม์','modal.contract':'สัญญาจ้าง',
+  'modal.status':'สถานะ','modal.cancel':'ยกเลิก','modal.save':'💾 บันทึก',
+  'modal.err':'กรุณากรอก รหัส / ชื่อไทย / ชื่ออังกฤษ / เงินเดือน','modal.dupId':'รหัสนี้มีอยู่แล้ว',
+  'modal.addChild':'+ เพิ่มบุตร',
+  'tax.section':'📋 ลดหย่อนภาษี (กรมสรรพากร)',
+  'tax.note':'ค่าลดหย่อนส่วนตัว 60,000 บาท คำนวณอัตโนมัติ · กรอกเฉพาะรายการที่มีสิทธิ์ · อ้างอิงแบบ ภ.ง.ด.91 กรมสรรพากร',
+  'tax.spouse':'มีคู่สมรสที่ไม่มีเงินได้ (+60,000 บาท)',
+  'tax.children':'บุตรที่มีสิทธิ์ลดหย่อนภาษี (กรอกปีเกิด พ.ศ.)','tax.parents':'บิดามารดาที่อุปการะ (x30,000, สูงสุด 4 คน)',
+  'tax.lifeins':'เบี้ยประกันชีวิต/ปี (สูงสุด 100,000)','tax.healthins':'เบี้ยประกันสุขภาพ/ปี (สูงสุด 25,000)',
+  'tax.pvd':'กองทุนสำรองเลี้ยงชีพ/ปี (สูงสุด 500,000)','tax.rmf':'กองทุน RMF/ปี (30% รายได้, สูงสุด 500,000)',
+  'tax.ssf':'กองทุน SSF/ปี (30% รายได้, สูงสุด 200,000)','tax.homeloan':'ดอกเบี้ยเงินกู้บ้าน/ปี (สูงสุด 100,000)',
+  'tax.donation':'เงินบริจาค/ปี (สูงสุด 10% เงินได้)',
+  'misc.noEmp':'ยังไม่มีข้อมูลพนักงาน','misc.noAtt':'ยังไม่มีพนักงาน',
+  'misc.delConfirm':'ลบพนักงาน','misc.sampleConfirm':'เพิ่มข้อมูลพนักงานตัวอย่าง 5 คน?','misc.noEmpCalc':'ไม่มีพนักงาน'
+},
+en:{
+  'hdr.title':'Payroll Automation System','hdr.sub':'HR Payroll Management','hdr.period':'Period',
+  'tab.emp':'👥 Employees','tab.att':'📋 Attendance','tab.pay':'💰 Payroll',
+  'tab.ps':'🧾 Pay Slip','tab.dash':'📊 Dashboard','tab.cfg':'⚙️ Settings',
+  'emp.addBtn':'+ Add Employee','emp.sampleBtn':'📥 Sample Data','emp.search':'🔍 Search...',
+  'emp.tableTitle':'Employee List','emp.col.id':'ID','emp.col.name':'Full Name',
+  'emp.col.dept':'Department','emp.col.pos':'Position','emp.col.sal':'Salary',
+  'emp.col.shift':'Shift Allowance','emp.col.dili':'Diligence','emp.col.status':'Status','emp.col.action':'Actions',
+  'emp.active':'Active','emp.inactive':'Inactive','emp.count':'Total employees','emp.ppl':'',
+  'att.alert':'Recording attendance for period:','att.tableTitle':'Attendance Record','att.saveBtn':'💾 Save',
+  'att.col.ot':'OT','att.col.absent':'Absent','att.col.late':'Late','att.col.sick':'Sick Leave',
+  'att.col.personal':'Personal Leave','att.col.maternity':'Maternity Leave','att.col.bonus':'Bonus','att.col.comm':'Commission','att.col.note':'Note',
+  'att.unit.hr':'hours','att.unit.day':'days','att.unit.day2':'days','att.unit.day3':'days','att.unit.day4':'days',
+  'att.unit.times':'times','att.unit.thb':'THB','att.unit.thb2':'THB',
+  'att.col.resignDays':'Days Worked','att.unit.resignDays':'days (resign)',
+  'att.saved':'✅ Saved',
+  'pay.calcBtn':'⚡ Calculate Payroll','pay.printBtn':'🖨️ Print','pay.tableTitle':'Payroll Summary',
+  'pay.col.sal':'Salary','pay.col.ot':'OT','pay.col.shift':'Shift','pay.col.dili':'Diligence',
+  'pay.col.bonus':'Bonus','pay.col.comm':'Commission','pay.col.absDed':'Absent Ded.','pay.col.lateDed':'Late Ded.','pay.col.resignDed':'Resign Ded.',
+  'pay.col.sso':'Social Security','pay.col.tax':'Income Tax','pay.col.net':'Net Pay',
+  'resign.summary':'⚠️ Sudden Resignation Summary',
+  'resign.salFull':'Full Salary','resign.daysWorked':'Days Worked','resign.salProRata':'Pro-Rata Salary',
+  'resign.ded':'Sudden Resign Ded. (half month)',
+  'resign.note':'Pro-Rata = Full Salary ÷ Working Days/Month × Actual Days Worked','resign.probNote':'On Probation → uses probation salary · Passed Probation → uses regular salary',
+  'ps.resignDed':'Sudden Resign Deduction',
+  'pay.total':'Total','pay.calced':'✅ Calculated','pay.ppl':'people',
+  'pay.empty':'Click "Calculate Payroll" to start',
+  'ps.printBtn':'🖨️ Print','ps.select':'-- Select Employee --','ps.slip':'Pay Slip',
+  'ps.empId':'Employee ID','ps.name':'Full Name','ps.dept':'Department','ps.pos':'Position',
+  'ps.income':'Income','ps.deduction':'Deductions','ps.totalIn':'Total Income','ps.totalDed':'Total Deductions',
+  'ps.net':'💰 Net Pay','ps.baht':'THB',
+  'ps.salary':'Base Salary','ps.ot':'OT Pay','ps.shift':'Shift Allowance','ps.dili':'Diligence Allowance',
+  'ps.bonus':'Bonus','ps.comm':'Commission','ps.absDed':'Absent Deduction','ps.lateDed':'Late Deduction',
+  'ps.sso':'Social Security','ps.tax':'Income Tax (est.)','ps.note':'Note',
+  'ps.hrs':'hrs.','ps.days':'days','ps.times':'times',
+  'ps.noCalc':'Please calculate payroll for','ps.noCalcSfx':'first',
+  'ps.taxTitle':'📊 Income Tax Calculation Summary','ps.taxShow':'▼ Show','ps.taxHide':'▲ Hide',
+  'ps.annualGross':'Annual Gross Income','ps.expDed':'Less: Employment Expense (50%, max 100,000)',
+  'ps.annualSSO':'Less: Annual Social Security','ps.totalAllow':'Less: Total Allowances','ps.taxable':'Net Taxable Income/Year',
+  'ps.annualTax':'Annual Tax','ps.monthlyTax':'Monthly Tax (this month)',
+  'dash.totalSal':'Total Base Salary','dash.totalNet':'Total Net Pay',
+  'dash.totalOT':'Total OT','dash.totalDed':'Total Deductions','dash.avgSal':'Avg. Salary/Person',
+  'dash.deptChart':'Cost by Department','dash.otChart':'Top 5 OT',
+  'dash.ppl':'people','dash.afterDed':'After all deductions','dash.allEmp':'All employees',
+  'dash.ssotax':'SS + Tax + Absent/Late','dash.perPerson':'per person',
+  'dash.noOT':'No OT this month','dash.noData':'Please calculate payroll to view Dashboard',
+  'cfg.coTitle':'Company Information','cfg.calcTitle':'Calculation Settings',
+  'cfg.co':'Company Name','cfg.coP':'ABC Company Ltd.','cfg.addr':'Address',
+  'cfg.days':'Working Days/Month (for daily wage)','cfg.hrs':'Working Hours/Day',
+  'cfg.ot':'OT Rate (x hourly wage)','cfg.late':'Late Deduction (THB/time)',
+  'cfg.ssoR':'Social Security Rate (%)','cfg.ssoM':'SSO Max Base (THB) — 17,000 = max 850 THB',
+  'cfg.save':'💾 Save Settings','cfg.saved':'Settings saved successfully',
+  'modal.addEmp':'Add New Employee','modal.editEmp':'Edit Employee',
+  'modal.id':'Employee ID *','modal.name':'Full Name (Thai) *','modal.nameEn':'Full Name (English) *','modal.dept':'Department','modal.pos':'Position',
+  'modal.salProbation':'Probation Salary (THB) *','modal.salRegular':'Regular Salary (THB) *',
+  'modal.probationStatus':'Probation Status','modal.probation':'On Probation','modal.regular':'Passed Probation',
+  'modal.resignSudden':'Sudden Resignation','modal.shift':'Shift Allowance (THB/month)','modal.dili':'Diligence Allowance (THB/month)',
+  'modal.type':'Employment Type','modal.full':'Full-time','modal.part':'Part-time','modal.contract':'Contract',
+  'modal.status':'Status','modal.cancel':'Cancel','modal.save':'💾 Save',
+  'modal.err':'Please fill in Employee ID / Thai Name / English Name / Salary','modal.dupId':'This Employee ID already exists',
+  'modal.addChild':'+ Add Child',
+  'tax.section':'📋 Tax Deductions (Revenue Department)',
+  'tax.note':'Personal allowance 60,000 THB is automatic · Fill only applicable items · Based on Thai PND91 form',
+  'tax.spouse':'Has non-income spouse (+60,000 THB)',
+  'tax.children':'Children eligible for tax deduction (enter birth year BE)','tax.parents':'Parents supported (x30,000 THB, max 4)',
+  'tax.lifeins':'Life insurance premium/year (max 100,000 THB)','tax.healthins':'Health insurance premium/year (max 25,000 THB)',
+  'tax.pvd':'Provident fund/year (max 500,000 THB)','tax.rmf':'RMF fund/year (30% income, max 500,000 THB)',
+  'tax.ssf':'SSF fund/year (30% income, max 200,000 THB)','tax.homeloan':'Home loan interest/year (max 100,000 THB)',
+  'tax.donation':'Donation/year (max 10% of income)',
+  'misc.noEmp':'No employees yet','misc.noAtt':'No employees yet',
+  'misc.delConfirm':'Delete employee','misc.sampleConfirm':'Add 5 sample employees?','misc.noEmpCalc':'No employees found'
+}};
+
+// ══════════════════════════════════════════════════
+// STORE & CONFIG
+// ══════════════════════════════════════════════════
+let emps = JSON.parse(localStorage.getItem('pr_emps') || '[]');
+let att  = JSON.parse(localStorage.getItem('pr_att')  || '{}');
+let prl  = JSON.parse(localStorage.getItem('pr_prl')  || '{}');
+let cfg  = JSON.parse(localStorage.getItem('pr_cfg')  || '{}');
+let lang = localStorage.getItem('pr_lang') || 'th';
+let editId = null;
+
+const DEF_CFG = { co:'บริษัท ตัวอย่าง จำกัด', addr:'', days:30, hrs:8, ot:1.5, late:100, ssoR:5, ssoM:17000 };
+const C = () => Object.assign({}, DEF_CFG, cfg);
+
+const MONTHS = {
+  th:['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'],
+  en:['January','February','March','April','May','June','July','August','September','October','November','December']
+};
+
+// ══════════════════════════════════════════════════
+// LANGUAGE
+// ══════════════════════════════════════════════════
+function t(key) { return TR[lang][key] ?? TR['th'][key] ?? key; }
+
+function setLang(l) {
+  lang = l;
+  localStorage.setItem('pr_lang', l);
+  document.getElementById('btn-th').classList.toggle('on', l==='th');
+  document.getElementById('btn-en').classList.toggle('on', l==='en');
+  document.documentElement.lang = l;
+  applyLang();
+}
+
+function applyLang() {
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const v = t(el.getAttribute('data-i18n'));
+    if (v) el.textContent = v;
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+    const v = t(el.getAttribute('data-i18n-ph'));
+    if (v) el.placeholder = v;
+  });
+  // re-render dynamic panels
+  renderEmps();
+  renderAtt();
+  renderPayrollIfCached();
+  refreshPsSelect();
+  renderDash();
+  // update period labels
+  document.getElementById('attPeriod').textContent    = periodLabel();
+  document.getElementById('payrollPeriod').textContent = periodLabel();
+  // rebuild month selector text
+  const ms = document.getElementById('selMonth');
+  const cur = +ms.value;
+  Array.from(ms.options).forEach((o,i) => { o.text = MONTHS[lang][i]; });
+  ms.value = cur;
+}
+
+// ══════════════════════════════════════════════════
+// PERIOD
+// ══════════════════════════════════════════════════
+function initPeriod() {
+  const now = new Date();
+  const ms = document.getElementById('selMonth');
+  const ys = document.getElementById('selYear');
+  MONTHS.th.forEach((m,i) => {
+    const o = new Option(MONTHS[lang][i], i+1);
+    if (i+1 === now.getMonth()+1) o.selected = true;
+    ms.add(o);
+  });
+  for (let y = now.getFullYear()-2; y <= now.getFullYear()+1; y++) {
+    const o = new Option(lang==='th' ? y+543 : y, y);
+    if (y === now.getFullYear()) o.selected = true;
+    ys.add(o);
+  }
+}
+function period() {
+  const m = +document.getElementById('selMonth').value;
+  const y = +document.getElementById('selYear').value;
+  return { m, y, key:`${y}-${String(m).padStart(2,'0')}` };
+}
+function periodLabel() {
+  const {m,y} = period();
+  const yr = lang==='th' ? y+543 : y;
+  return `${MONTHS[lang][m-1]} ${yr}`;
+}
+function onPeriodChange() {
+  document.getElementById('attPeriod').textContent     = periodLabel();
+  document.getElementById('payrollPeriod').textContent = periodLabel();
+  renderAtt();
+  renderPayrollIfCached();
+  renderDash();
+}
+
+// ══════════════════════════════════════════════════
+// TABS
+// ══════════════════════════════════════════════════
+function sw(name, el) {
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+  document.getElementById('pane-'+name).classList.add('on');
+  el.classList.add('on');
+  if (name==='payslip')   refreshPsSelect();
+  if (name==='dashboard') renderDash();
+  if (name==='config')    loadCfgUI();
+}
+
+// ══════════════════════════════════════════════════
+// FORMAT
+// ══════════════════════════════════════════════════
+function fmt(n) {
+  if (n==null||n==='') return '-';
+  return (+n).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+
+// ══════════════════════════════════════════════════
+// EMPLOYEES
+// ══════════════════════════════════════════════════
+function renderEmps(filter='') {
+  const q = (document.getElementById('empSearch')?.value||filter).toLowerCase();
+  const list = emps.filter(e =>
+    e.name.toLowerCase().includes(q) || e.id.toLowerCase().includes(q) || (e.dept||'').toLowerCase().includes(q)
+  );
+  document.getElementById('empCount').textContent = `${t('emp.count')} ${emps.length} ${t('emp.ppl')}`;
+  const tb = document.getElementById('empBody');
+  if (!list.length) {
+    tb.innerHTML = `<tr><td colspan="9"><div class="empty"><div class="ico">👥</div><p>${t('misc.noEmp')}</p></div></td></tr>`;
+    return;
+  }
+  tb.innerHTML = list.map(e => `
+    <tr>
+      <td><span class="badge b-blue">${e.id}</span></td>
+      <td class="bold">${lang === 'th' ? e.name : (e.nameEn || e.name)}</td>
+      <td>${e.dept||'-'}</td><td>${e.pos||'-'}</td>
+      <td class="nr">${fmt(e.probationStatus === 'probation' ? e.salProbation : e.salRegular)}</td>
+      <td class="nr">${fmt(e.shift||0)}</td>
+      <td class="nr">${fmt(e.dili||0)}</td>
+      <td><span class="badge ${e.status==='active'?'b-green':'b-red'}">${e.status==='active'?t('emp.active'):t('emp.inactive')}</span></td>
+      <td>
+        <button class="btn btn-outline btn-sm" onclick="openEmpModal('${e.id}')">✏️</button>
+        <button class="btn btn-danger btn-sm"  onclick="delEmp('${e.id}')">🗑️</button>
+      </td>
+    </tr>`).join('');
+}
+function filterEmp(v) { renderEmps(v); }
+
+function openEmpModal(id=null) {
+  editId = id;
+  document.getElementById('modalTitle').textContent = id ? t('modal.editEmp') : t('modal.addEmp');
+  const iEl = document.getElementById('f_id');
+  const tdFields = ['f_children','f_parents','f_lifeins','f_healthins','f_pvd','f_rmf','f_ssf','f_homeloan','f_donation'];
+  if (id) {
+    const e = emps.find(x=>x.id===id);
+    iEl.value=e.id; iEl.disabled=true;
+    document.getElementById('f_name').value=e.name;
+    document.getElementById('f_name_en').value=e.nameEn||'';
+    document.getElementById('f_dept').value=e.dept||'';
+    document.getElementById('f_pos').value=e.pos||'';
+    document.getElementById('f_sal_probation').value=e.salProbation||'';
+    document.getElementById('f_sal_regular').value=e.salRegular||'';
+    document.getElementById('f_probation_status').value=e.probationStatus||'probation';
+    document.getElementById('f_shift').value=e.shift||0;
+    document.getElementById('f_dili').value=e.dili||0;
+    document.getElementById('f_type').value=e.type||'full';
+    document.getElementById('f_status').value=e.status||'active';
+    document.getElementById('f_resign_sudden').checked=!!e.resignSudden;
+    document.getElementById('f_spouse').checked=!!e.td_spouse;
+    // Load children data
+    document.getElementById('childrenList').innerHTML = '';
+    if (e.td_children && Array.isArray(e.td_children)) {
+      e.td_children.forEach(year => addChild(year));
+    }
+    tdFields.forEach(f => { 
+      if (f !== 'f_children') { // Skip f_children as we handle it separately
+        document.getElementById(f).value = e['td_'+f.slice(2)]||0; 
+      }
+    });
+  } else {
+    iEl.value=''; iEl.disabled=false;
+    ['f_name','f_name_en','f_dept','f_pos'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('f_sal_probation').value='';
+    document.getElementById('f_sal_regular').value='';
+    document.getElementById('f_probation_status').value='probation';
+    document.getElementById('f_shift').value=0;
+    document.getElementById('f_dili').value=0;
+    document.getElementById('f_type').value='full';
+    document.getElementById('f_status').value='active';
+    document.getElementById('f_resign_sudden').checked=false;
+    document.getElementById('f_spouse').checked=false;
+    // Clear children list
+    document.getElementById('childrenList').innerHTML = '';
+    tdFields.forEach(f => { 
+      if (f !== 'f_children') { // Skip f_children as we handle it separately
+        document.getElementById(f).value=0; 
+      }
+    });
+  }
+  document.getElementById('empModal').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('empModal').classList.remove('open');
+  editId=null;
+}
+
+function addChild(birthYear = '') {
+  const container = document.getElementById('childrenList');
+  const childDiv = document.createElement('div');
+  childDiv.style.display = 'flex';
+  childDiv.style.gap = '8px';
+  childDiv.style.alignItems = 'center';
+  childDiv.style.marginBottom = '6px';
+  childDiv.innerHTML = `
+    <span style="font-size:12px;color:var(--g500)">ปีเกิด:</span>
+    <input class="fc" data-child-birthyear type="number" min="2500" max="2600" value="${birthYear}" placeholder="พ.ศ." style="width:80px">
+    <button class="btn btn-danger btn-sm" onclick="removeChild(this)" style="padding:2px 6px;font-size:12px">ลบ</button>
+  `;
+  container.appendChild(childDiv);
+}
+
+function removeChild(btn) {
+  btn.parentElement.remove();
+}
+
+function saveEmp() {
+  const id  = document.getElementById('f_id').value.trim();
+  const name= document.getElementById('f_name').value.trim();
+  const nameEn= document.getElementById('f_name_en').value.trim();
+  const salProbation = +document.getElementById('f_sal_probation').value;
+  const salRegular = +document.getElementById('f_sal_regular').value;
+  if (!id||!name||!nameEn||!salProbation||!salRegular) { alert(t('modal.err')); return; }
+  const children = [];
+  document.querySelectorAll('[data-child-birthyear]').forEach(input => {
+    const year = +input.value;
+    if (year > 0) children.push(year);
+  });
+  
+  const emp = {
+    id, name, nameEn,
+    dept: document.getElementById('f_dept').value.trim(),
+    pos:  document.getElementById('f_pos').value.trim(),
+    salProbation, salRegular,
+    probationStatus: document.getElementById('f_probation_status').value,
+    shift:+document.getElementById('f_shift').value||0,
+    dili: +document.getElementById('f_dili').value||0,
+    type: document.getElementById('f_type').value,
+    status:document.getElementById('f_status').value,
+    resignSudden: document.getElementById('f_resign_sudden').checked,
+    td_spouse:   document.getElementById('f_spouse').checked,
+    td_children: children,
+    td_parents:  +document.getElementById('f_parents').value||0,
+    td_lifeins:  +document.getElementById('f_lifeins').value||0,
+    td_healthins:+document.getElementById('f_healthins').value||0,
+    td_pvd:      +document.getElementById('f_pvd').value||0,
+    td_rmf:      +document.getElementById('f_rmf').value||0,
+    td_ssf:      +document.getElementById('f_ssf').value||0,
+    td_homeloan: +document.getElementById('f_homeloan').value||0,
+    td_donation: +document.getElementById('f_donation').value||0,
+  };
+  if (editId) {
+    emps[emps.findIndex(e=>e.id===editId)] = emp;
+  } else {
+    if (emps.find(e=>e.id===id)) { alert(t('modal.dupId')); return; }
+    emps.push(emp);
+  }
+  save(); closeModal(); renderEmps(); renderAtt();
+}
+function delEmp(id) {
+  if (!confirm(`${t('misc.delConfirm')} ${id}?`)) return;
+  emps = emps.filter(e=>e.id!==id);
+  save(); renderEmps(); renderAtt();
+}
+function loadSample() {
+  if (!confirm(t('misc.sampleConfirm'))) return;
+  const s=[
+    {id:'EMP001',name:'นาย สมชาย ใจดี',nameEn:'Mr. Somchai Chaiydee',    dept:'ผลิต', pos:'พนักงาน',    sal:15000,shift:1000,dili:500, type:'full',status:'active',td_spouse:false,td_children:[2555,2562],td_parents:2,td_lifeins:24000,td_healthins:0,td_pvd:0,td_rmf:0,td_ssf:0,td_homeloan:0,td_donation:0},
+    {id:'EMP002',name:'นางสาว สมหญิง รักงาน',nameEn:'Ms. Samhning Rakngan',dept:'บัญชี',pos:'นักบัญชี',   sal:22000,shift:0,   dili:1000,type:'full',status:'active',td_spouse:false,td_children:0,td_parents:2,td_lifeins:50000,td_healthins:15000,td_pvd:0,td_rmf:0,td_ssf:0,td_homeloan:60000,td_donation:0},
+    {id:'EMP003',name:'นาย สมศักดิ์ ตั้งใจ',nameEn:'Mr. Somsak Tangjai', dept:'ผลิต', pos:'หัวหน้างาน', sal:30000,shift:2000,dili:1500,type:'full',status:'active',td_spouse:true, td_children:[2550,2558,2563],td_parents:4,td_lifeins:100000,td_healthins:25000,td_pvd:36000,td_rmf:0,td_ssf:0,td_homeloan:100000,td_donation:0},
+    {id:'EMP004',name:'นางสาว มาลี สวัสดี',nameEn:'Ms. Mali Sawasdee',  dept:'HR',   pos:'เจ้าหน้าที่',  sal:18000,shift:0,   dili:800, type:'full',status:'active',td_spouse:false,td_children:0,td_parents:0,td_lifeins:0,td_healthins:0,td_pvd:0,td_rmf:0,td_ssf:0,td_homeloan:0,td_donation:0},
+    {id:'EMP005',name:'นาย วิชัย ดีเด่น',nameEn:'Mr. Wichai Diden',    dept:'ขาย',  pos:'พนักงานขาย', sal:15000,shift:0,   dili:500, type:'full',status:'active',td_spouse:false,td_children:0,td_parents:0,td_lifeins:0,td_healthins:0,td_pvd:0,td_rmf:0,td_ssf:0,td_homeloan:0,td_donation:0},
+  ];
+  s.forEach(x=>{ if(!emps.find(e=>e.id===x.id)) emps.push(x); });
+  save(); renderEmps(); renderAtt();
+}
+
+// ══════════════════════════════════════════════════
+// ATTENDANCE
+// ══════════════════════════════════════════════════
+function renderAtt() {
+  const {key}=period(); const a=att[key]||{};
+  const active=emps.filter(e=>e.status==='active');
+  const tb=document.getElementById('attBody');
+  if (!active.length) {
+    tb.innerHTML=`<tr><td colspan="12"><div class="empty"><div class="ico">📋</div><p>${t('misc.noAtt')}</p></div></td></tr>`;
+    return;
+  }
+  tb.innerHTML=active.map(e=>{
+    const r=a[e.id]||{};
+    const n=(f,d=0)=>`<input class="ni" type="number" min="0" step="${f==='ot'?'.5':'1'}" id="a_${f}_${e.id}" value="${r[f]??d}">`;
+    return `<tr>
+      <td><span class="badge b-blue">${e.id}</span></td>
+      <td class="bold">${lang === 'th' ? e.name : (e.nameEn || e.name)}</td>
+      <td style="text-align:center">${n('ot')}</td><td style="text-align:center">${n('absent')}</td>
+      <td style="text-align:center">${n('late')}</td><td style="text-align:center">${n('sick')}</td>
+      <td style="text-align:center">${n('personal')}</td><td style="text-align:center">${n('maternity')}</td>
+      <td style="text-align:center">${n('bonus')}</td><td style="text-align:center">${n('comm')}</td>
+      <td style="text-align:center">${e.resignSudden
+        ? `<input class="ni" type="number" min="1" max="${C().days}" id="a_resignDays_${e.id}" value="${r.resignDays||''}" placeholder="-" style="width:52px;border-color:var(--danger)">`
+        : '<span style="color:var(--g300);font-size:13px">—</span>'}</td>
+      <td><input class="fc" style="width:110px;font-size:12px" id="a_note_${e.id}" value="${r.note||''}"></td>
+    </tr>`;
+  }).join('');
+}
+function saveAtt() {
+  const {key}=period();
+  const active=emps.filter(e=>e.status==='active');
+  const rec={};
+  active.forEach(e=>{
+    rec[e.id]={
+      ot:+document.getElementById(`a_ot_${e.id}`)?.value||0,
+      absent:+document.getElementById(`a_absent_${e.id}`)?.value||0,
+      late:+document.getElementById(`a_late_${e.id}`)?.value||0,
+      sick:+document.getElementById(`a_sick_${e.id}`)?.value||0,
+      personal:+document.getElementById(`a_personal_${e.id}`)?.value||0,
+      maternity:+document.getElementById(`a_maternity_${e.id}`)?.value||0,
+      bonus:+document.getElementById(`a_bonus_${e.id}`)?.value||0,
+      comm:+document.getElementById(`a_comm_${e.id}`)?.value||0,
+      resignDays: e.resignSudden ? (+document.getElementById(`a_resignDays_${e.id}`)?.value||0) : 0,
+      note:document.getElementById(`a_note_${e.id}`)?.value||''
+    };
+  });
+  att[key]=rec; save();
+  const el=document.getElementById('attPeriod');
+  el.textContent=periodLabel()+' '+t('att.saved');
+  setTimeout(()=>{ el.textContent=periodLabel(); },2000);
+}
+
+// ══════════════════════════════════════════════════
+// TAX CALCULATION (กรมสรรพากร)
+// ══════════════════════════════════════════════════
+function calcSSO(sal) {
+  const c=C();
+  return Math.round(Math.min(Math.max(sal,0),c.ssoM)*c.ssoR/100);
+}
+
+// คำนวณค่าลดหย่อนรวมตามแบบ ภ.ง.ด.91
+function calcAllowances(e, annualGross) {
+  let total = 60000; // ส่วนตัว (ม.47(1)(ก))
+  if (e.td_spouse)   total += 60000;                                         // คู่สมรส (ม.47(1)(ข))
+  
+  // คำนวณลดหย่อนบุตรตามกฎใหม่
+  let childAllowance = 0;
+  if (e.td_children && Array.isArray(e.td_children)) {
+    e.td_children.sort((a, b) => a - b); // เรียงปีเกิดจากน้อยไปมาก
+    e.td_children.forEach((birthYear, index) => {
+      if (index === 0) {
+        // บุตรคนแรก: 30,000 บาท
+        childAllowance += 30000;
+      } else {
+        // บุตรคนที่ 2 เป็นต้นไป
+        if (birthYear >= 2561) {
+          // เกิดในหรือหลังปี 2561: 60,000 บาท
+          childAllowance += 60000;
+        } else {
+          // เกิดก่อนปี 2561: 30,000 บาท
+          childAllowance += 30000;
+        }
+      }
+    });
+  }
+  total += childAllowance;
+  
+  total += Math.min((+e.td_parents||0)  * 30000, 120000);                   // บิดามารดา สูงสุด 4 คน (ม.47(1)(ฌ))
+  total += Math.min(+e.td_lifeins  ||0, 100000);                            // ประกันชีวิต (ม.47(1)(ง))
+  total += Math.min(+e.td_healthins||0, 25000);                             // ประกันสุขภาพ
+  total += Math.min(+e.td_pvd      ||0, 500000);                            // กองทุนสำรองเลี้ยงชีพ (ม.47(1)(ซ))
+  total += Math.min(+e.td_rmf      ||0, Math.min(annualGross*0.30,500000)); // RMF
+  total += Math.min(+e.td_ssf      ||0, Math.min(annualGross*0.30,200000)); // SSF
+  total += Math.min(+e.td_homeloan ||0, 100000);                            // ดอกเบี้ยบ้าน (ม.47(1)(ร))
+  total += Math.min(+e.td_donation ||0, annualGross*0.10);                  // บริจาค (ม.47(7))
+  return total;
+}
+
+// คำนวณภาษีตามขั้นบันได กรมสรรพากร
+function calcTax(annualGross, annualSSO, allowances) {
+  const expDed  = Math.min(annualGross*0.5, 100000); // ค่าใช้จ่าย ม.42ทวิ
+  const taxable = Math.max(annualGross - expDed - annualSSO - allowances, 0);
+  const brackets = [
+    [150000,0   ],[150000,0.05],[200000,0.10],[250000,0.15],
+    [250000,0.20],[1000000,0.25],[3000000,0.30],[Infinity,0.35]
+  ];
+  let tax=0,rem=taxable;
+  for (const [lim,rate] of brackets) {
+    if (rem<=0) break;
+    const chunk=Math.min(rem,lim);
+    tax+=chunk*rate; rem-=chunk;
+  }
+  return { monthly:Math.round(tax/12), annual:Math.round(tax), taxable };
+}
+
+// ══════════════════════════════════════════════════
+// PAYROLL
+// ══════════════════════════════════════════════════
+function calcPayroll() {
+  const {key}=period(); const c=C();
+  const a=att[key]||{};
+  const active=emps.filter(e=>e.status==='active');
+  if (!active.length) { alert(t('misc.noEmpCalc')); return; }
+
+  const rows=active.map(e=>{
+    const r=a[e.id]||{};
+    const baseSal = e.probationStatus === 'probation' ? e.salProbation : e.salRegular;
+    const resignDays = e.resignSudden && (r.resignDays > 0) ? +r.resignDays : 0;
+    const remainDays = e.resignSudden && resignDays > 0 ? c.days - resignDays : 0;
+    // Pro-rata: เงินเดือน = (เงินเดือนเต็ม ÷ วันทำงาน/เดือน) × วันที่ทำงานจริง
+    const sal = (e.resignSudden && resignDays > 0)
+      ? Math.round(baseSal / c.days * resignDays)
+      : baseSal;
+    const daily=baseSal/c.days, hourly=daily/c.hrs;
+    const otPay     =Math.round(hourly*c.ot*(r.ot||0));
+    const absentDed =Math.round(daily*(r.absent||0));
+    const lateDed   =Math.round(c.late*(r.late||0));
+    const diligence =(!r.absent&&!r.late)?(e.dili||0):0;
+    const bonus=r.bonus||0, comm=r.comm||0, shift=e.shift||0;
+    const totalIn   =sal+otPay+shift+diligence+bonus+comm;
+    const sso       =calcSSO(sal);
+    const allowances=calcAllowances(e, totalIn*12);
+    const taxResult =calcTax(totalIn*12, sso*12, allowances);
+    const tax       =taxResult.monthly;
+    // ไม่มีหักลาออกกะทันหันเป็นตัวเงิน — pro-rata salary คือกลไกทางการเงินอยู่แล้ว
+    const resignDed = 0;
+    const totalDed  =absentDed+lateDed+sso+tax;
+    const net       =Math.max(totalIn-totalDed, 0);
+    return { ...e, r, baseSal, resignDays, remainDays, sal, otPay, absentDed, lateDed, diligence, bonus, comm, shift, sso,
+             tax, allowances, taxResult, totalIn, totalDed, net, resignDed };
+  });
+
+  prl[key]=rows; save();
+  renderPayrollTable(rows);
+  document.getElementById('calcStatus').textContent=`${t('pay.calced')} ${rows.length} ${t('pay.ppl')} | ${periodLabel()}`;
+}
+
+function renderPayrollTable(rows) {
+  const tb=document.getElementById('payBody');
+  if (!rows||!rows.length) {
+    tb.innerHTML=`<tr><td colspan="15"><div class="empty"><div class="ico">💰</div><p>${t('pay.empty')}</p></div></td></tr>`;
+    document.getElementById('payFoot').innerHTML='';
+    document.getElementById('resignSummary').innerHTML='';
+    return;
+  }
+  tb.innerHTML=rows.map(r=>`
+    <tr>
+      <td><span class="badge b-blue">${r.id}</span></td>
+      <td class="bold">${lang === 'th' ? r.name : (r.nameEn || r.name)}</td><td>${r.dept||'-'}</td>
+      <td class="nr">${fmt(r.sal)}</td>
+      <td class="nr tcr">${r.otPay>0?'+'+fmt(r.otPay):'-'}</td>
+      <td class="nr">${r.shift>0?fmt(r.shift):'-'}</td>
+      <td class="nr">${r.diligence>0?fmt(r.diligence):'-'}</td>
+      <td class="nr">${r.bonus>0?fmt(r.bonus):'-'}</td>
+      <td class="nr">${r.comm>0?fmt(r.comm):'-'}</td>
+      <td class="nr tdr">${r.absentDed>0?'-'+fmt(r.absentDed):'-'}</td>
+      <td class="nr tdr">${r.lateDed>0?'-'+fmt(r.lateDed):'-'}</td>
+      <td class="nr tdr">${r.resignDed>0?'<span class="badge b-red">-'+fmt(r.resignDed)+'</span>':'-'}</td>
+      <td class="nr tdr">${fmt(r.sso)}</td>
+      <td class="nr tdr">${r.tax>0?fmt(r.tax):'-'}</td>
+      <td class="nr bold" style="color:var(--success);font-size:14px">${fmt(r.net)}</td>
+    </tr>`).join('');
+  const S=k=>rows.reduce((s,r)=>s+(r[k]||0),0);
+  document.getElementById('payFoot').innerHTML=`
+    <tr style="background:var(--g50);font-weight:700">
+      <td colspan="3">${t('pay.total')} (${rows.length} ${t('pay.ppl')})</td>
+      <td class="nr">${fmt(S('sal'))}</td>
+      <td class="nr tcr">${fmt(S('otPay'))}</td>
+      <td class="nr">${fmt(S('shift'))}</td>
+      <td class="nr">${fmt(S('diligence'))}</td>
+      <td class="nr">${fmt(S('bonus'))}</td>
+      <td class="nr">${fmt(S('comm'))}</td>
+      <td class="nr tdr">${fmt(S('absentDed'))}</td>
+      <td class="nr tdr">${fmt(S('lateDed'))}</td>
+      <td class="nr tdr">${S('resignDed')>0?fmt(S('resignDed')):'-'}</td>
+      <td class="nr tdr">${fmt(S('sso'))}</td>
+      <td class="nr tdr">${fmt(S('tax'))}</td>
+      <td class="nr bold" style="color:var(--success);font-size:15px">${fmt(S('net'))}</td>
+    </tr>`;
+
+  // ── Sudden Resignation Summary Card ──
+  const resigned = rows.filter(r => r.resignSudden);
+  const sumBox = document.getElementById('resignSummary');
+  if (resigned.length) {
+    const c2=C();
+    sumBox.innerHTML=`
+    <div class="card" style="margin-top:16px;border-left:4px solid var(--danger)">
+      <div class="card-hdr" style="color:var(--danger)">
+        ${t('resign.summary')} &nbsp;<span class="badge b-red">${resigned.length} ${t('pay.ppl')}</span>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>${t('emp.col.id')}</th>
+            <th>${t('emp.col.name')}</th>
+            <th>${lang==='th'?'สถานะพนักงาน':'Employment Status'}</th>
+            <th class="nr">${lang==='th'?'เงินเดือนเต็ม':'Full Salary'}</th>
+            <th class="nr" style="color:var(--primary)">${lang==='th'?'วันทำงานจริง':'Days Worked'}<br><small style="font-weight:400">${lang==='th'?'(จนถึงวันลาออก)':'(until resign)'}</small></th>
+            <th class="nr" style="color:var(--danger)">${lang==='th'?'วันที่เหลือ':'Days Remaining'}<br><small style="font-weight:400">${lang==='th'?'(ไม่ได้ทำงาน)':'(not worked)'}</small></th>
+            <th class="nr">${lang==='th'?'เงินเดือนที่ได้รับ':'Salary Earned'}<br><small style="font-weight:400">(Pro-Rata)</small></th>
+            <th class="nr tdr">${lang==='th'?'หักประกันสังคม':'SSO'}</th>
+            <th class="nr tdr">${lang==='th'?'หักภาษี':'Tax'}</th>
+            <th class="nr" style="color:var(--success)">${t('pay.col.net')}</th>
+          </tr></thead>
+          <tbody>
+            ${resigned.map(r=>`
+              <tr>
+                <td><span class="badge b-blue">${r.id}</span></td>
+                <td class="bold">${lang==='th'?r.name:(r.nameEn||r.name)}</td>
+                <td>
+                  <span class="badge ${r.probationStatus==='probation'?'b-yellow':'b-green'}">
+                    ${r.probationStatus==='probation'?t('modal.probation'):t('modal.regular')}
+                  </span>
+                </td>
+                <td class="nr">${fmt(r.baseSal)}</td>
+                <td class="nr" style="color:var(--primary);font-weight:600">
+                  ${r.resignDays>0
+                    ? `${r.resignDays} ${lang==='th'?'วัน':'days'}`
+                    : `<span style="color:var(--g400);font-size:11px">${lang==='th'?'ไม่ระบุ':'—'}</span>`}
+                </td>
+                <td class="nr" style="color:var(--danger)">
+                  ${r.remainDays>0 ? `${r.remainDays} ${lang==='th'?'วัน':'days'}` : '—'}
+                </td>
+                <td class="nr bold">
+                  ${fmt(r.sal)}
+                  ${r.resignDays>0?`<br><small style="color:var(--g400);font-size:10px;font-weight:400">${fmt(r.baseSal)}÷${c2.days}×${r.resignDays}</small>`:''}
+                </td>
+                <td class="nr tdr">${r.sso>0?'-'+fmt(r.sso):'—'}</td>
+                <td class="nr tdr">${r.tax>0?'-'+fmt(r.tax):'—'}</td>
+                <td class="nr bold" style="color:var(--success);font-size:14px">${fmt(r.net)}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div style="padding:9px 16px;background:var(--g50);border-top:1px solid var(--g200);font-size:12px;color:var(--g500);line-height:1.8">
+        <strong>สูตร:</strong> เงินเดือนที่ได้รับ = เงินเดือนเต็ม ÷ วันทำงาน/เดือน × วันทำงานจริง
+        &nbsp;·&nbsp; หักเฉพาะ ประกันสังคม + ภาษี บนยอดที่ได้รับ
+        <br>${t('resign.probNote')}
+      </div>
+    </div>`;
+  } else {
+    sumBox.innerHTML='';
+  }
+}
+function renderPayrollIfCached() {
+  const {key}=period();
+  renderPayrollTable(prl[key]||null);
+}
+
+// ══════════════════════════════════════════════════
+// PAYSLIP
+// ══════════════════════════════════════════════════
+function refreshPsSelect() {
+  const sel=document.getElementById('psEmp');
+  const cur=sel.value;
+  sel.innerHTML=`<option value="">${t('ps.select')}</option>`;
+  emps.filter(e=>e.status==='active').forEach(e=>{
+    const name = lang === 'th' ? e.name : (e.nameEn || e.name);
+    const o=new Option(`${e.id} – ${name}`,e.id);
+    if(e.id===cur) o.selected=true;
+    sel.add(o);
+  });
+  renderPayslip();
+}
+function renderPayslip() {
+  const id=document.getElementById('psEmp').value;
+  const {key}=period();
+  const box=document.getElementById('psContent');
+  if(!id){box.innerHTML='';return;}
+  const data=prl[key];
+  if(!data){box.innerHTML=`<div class="alert alert-info">${t('ps.noCalc')} ${periodLabel()} ${t('ps.noCalcSfx')}</div>`;return;}
+  const r=data.find(x=>x.id===id);
+  if(!r){box.innerHTML='';return;}
+  const c=C();
+  const row=(lbl,val,cls='')=>`<div class="ps-row"><span>${lbl}</span><span class="${cls}">${val}</span></div>`;
+
+  // Tax detail data
+  const annualGross = r.totalIn*12;
+  const expDed      = Math.min(annualGross*0.5,100000);
+  const annualSSO   = r.sso*12;
+  const annualTax   = r.tax*12;
+  const taxable     = r.taxResult?.taxable ?? Math.max(annualGross-expDed-annualSSO-r.allowances,0);
+
+  box.innerHTML=`
+  <div class="payslip">
+    <div class="ps-hdr">
+      <div class="ps-co">${c.co}</div>
+      <div class="ps-sub">${t('ps.slip')} · ${periodLabel()}</div>
+    </div>
+    <div class="ps-emp">
+      <div><div class="ps-il">${t('ps.empId')}</div><div class="ps-iv">${r.id}</div></div>
+      <div><div class="ps-il">${t('ps.name')}</div><div class="ps-iv">${lang === 'th' ? r.name : (r.nameEn || r.name)}</div></div>
+      <div><div class="ps-il">${t('ps.dept')}</div><div class="ps-iv">${r.dept||'-'}</div></div>
+      <div><div class="ps-il">${t('ps.pos')}</div><div class="ps-iv">${r.pos||'-'}</div></div>
+    </div>
+    <div class="ps-cols">
+      <div class="ps-col">
+        <div class="ps-ct">${t('ps.income')}</div>
+        ${row(t('ps.salary'), fmt(r.sal) + (r.resignSudden && r.resignDays > 0
+          ? `<br><small style="color:var(--g400);font-weight:400;font-size:10px">${fmt(r.baseSal)}÷${C().days}×${r.resignDays} ${lang==='th'?'วันทำงาน':'days'}</small>`
+          : ''))}
+        ${r.otPay>0?row(`${t('ps.ot')} (${r.r.ot} ${t('ps.hrs')})`,'+'+fmt(r.otPay),'tcr'):''}
+        ${r.shift>0?row(t('ps.shift'),fmt(r.shift)):''}
+        ${r.diligence>0?row(t('ps.dili'),fmt(r.diligence)):''}
+        ${r.bonus>0?row(t('ps.bonus'),'+'+fmt(r.bonus),'tcr'):''}
+        ${r.comm>0?row(t('ps.comm'),'+'+fmt(r.comm),'tcr'):''}
+        <div class="ps-row tot"><span>${t('ps.totalIn')}</span><span>${fmt(r.totalIn)}</span></div>
+      </div>
+      <div class="ps-col">
+        <div class="ps-ct">${t('ps.deduction')}</div>
+        ${r.absentDed>0?row(`${t('ps.absDed')} (${r.r.absent} ${t('ps.days')})`,'-'+fmt(r.absentDed),'tdr'):''}
+        ${r.lateDed>0?row(`${t('ps.lateDed')} (${r.r.late} ${t('ps.times')})`,'-'+fmt(r.lateDed),'tdr'):''}
+        ${r.resignDed>0?row(t('ps.resignDed'),'-'+fmt(r.resignDed),'tdr'):''}
+        ${row(`${t('ps.sso')} (${c.ssoR}%)`,'-'+fmt(r.sso),'tdr')}
+        ${r.tax>0?row(t('ps.tax'),'-'+fmt(r.tax),'tdr'):''}
+        <div class="ps-row tot"><span>${t('ps.totalDed')}</span><span class="tdr">-${fmt(r.totalDed)}</span></div>
+      </div>
+    </div>
+    <div class="ps-net">
+      <div class="ps-net-lbl">${t('ps.net')}</div>
+      <div class="ps-net-amt">${fmt(r.net)} ${t('ps.baht')}</div>
+    </div>
+    ${r.r.note?`<div style="padding:10px 22px;font-size:12px;color:var(--g500)">${t('ps.note')}: ${r.r.note}</div>`:''}
+  </div>
+
+  <div class="tax-summary no-print">
+    <div class="tax-summary-hdr" onclick="toggleTaxDetail(this)">
+      ${t('ps.taxTitle')} <span>${t('ps.taxShow')}</span>
+    </div>
+    <div class="tax-summary-body">
+      <div class="tax-row"><span>${t('ps.annualGross')}</span><span>${fmt(annualGross)}</span></div>
+      <div class="tax-row"><span>${t('ps.expDed')}</span><span>-${fmt(expDed)}</span></div>
+      <div class="tax-row"><span>${t('ps.annualSSO')}</span><span>-${fmt(annualSSO)}</span></div>
+      <div class="tax-row"><span>${t('ps.totalAllow')}</span><span>-${fmt(r.allowances)}</span></div>
+      <div class="tax-row total"><span>${t('ps.taxable')}</span><span>${fmt(taxable)}</span></div>
+      <div class="tax-row total"><span>${t('ps.annualTax')}</span><span>${fmt(annualTax)}</span></div>
+      <div class="tax-row total" style="color:var(--danger)"><span>${t('ps.monthlyTax')}</span><span>${fmt(r.tax)}</span></div>
+    </div>
+  </div>`;
+}
+function toggleTaxDetail(hdr) {
+  const body = hdr.nextElementSibling;
+  const span = hdr.querySelector('span');
+  body.classList.toggle('open');
+  span.textContent = body.classList.contains('open') ? t('ps.taxHide') : t('ps.taxShow');
+}
+
+// ══════════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════════
+function renderDash() {
+  const {key}=period(); const data=prl[key];
+  const stats=document.getElementById('dashStats');
+  if(!data||!data.length){
+    stats.innerHTML=`<div class="alert alert-info" style="grid-column:1/-1">${t('dash.noData')}</div>`;
+    document.getElementById('deptChart').innerHTML='';
+    document.getElementById('otChart').innerHTML='';
+    return;
+  }
+  const S=k=>data.reduce((s,r)=>s+(r[k]||0),0);
+  stats.innerHTML=`
+    <div class="stat"><div class="stat-lbl">${t('dash.totalSal')}</div><div class="stat-val">${fmt(S('sal'))}</div><div class="stat-sub">${data.length} ${t('dash.ppl')}</div></div>
+    <div class="stat g"><div class="stat-lbl">${t('dash.totalNet')}</div><div class="stat-val">${fmt(S('net'))}</div><div class="stat-sub">${t('dash.afterDed')}</div></div>
+    <div class="stat y"><div class="stat-lbl">${t('dash.totalOT')}</div><div class="stat-val">${fmt(S('otPay'))}</div><div class="stat-sub">${t('dash.allEmp')}</div></div>
+    <div class="stat r"><div class="stat-lbl">${t('dash.totalDed')}</div><div class="stat-val">${fmt(S('totalDed'))}</div><div class="stat-sub">${t('dash.ssotax')}</div></div>
+    <div class="stat"><div class="stat-lbl">${t('dash.avgSal')}</div><div class="stat-val">${fmt(Math.round(S('sal')/data.length))}</div><div class="stat-sub">${t('dash.perPerson')}</div></div>
+  `;
+  const depts={};
+  data.forEach(r=>{ const d=r.dept||'—'; depts[d]=(depts[d]||0)+r.net; });
+  const maxD=Math.max(...Object.values(depts));
+  document.getElementById('deptChart').innerHTML=Object.entries(depts).sort((a,b)=>b[1]-a[1]).map(([d,v])=>`
+    <div class="chart-row">
+      <div class="chart-lbl">${d}</div>
+      <div class="chart-track"><div class="chart-fill" style="width:${(v/maxD*100).toFixed(1)}%"><span class="chart-txt">${fmt(v)}</span></div></div>
+    </div>`).join('');
+  const topOT=[...data].filter(r=>r.otPay>0).sort((a,b)=>b.otPay-a.otPay).slice(0,5);
+  if(!topOT.length){
+    document.getElementById('otChart').innerHTML=`<div class="empty"><p>${t('dash.noOT')}</p></div>`;
+  } else {
+    const maxOT=topOT[0].otPay;
+    document.getElementById('otChart').innerHTML=topOT.map(r=>`
+      <div class="chart-row">
+        <div class="chart-lbl">${r.name.split(' ')[1]||r.name}</div>
+        <div class="chart-track"><div class="chart-fill y" style="width:${(r.otPay/maxOT*100).toFixed(1)}%"><span class="chart-txt">${fmt(r.otPay)}</span></div></div>
+      </div>`).join('');
+  }
+}
+
+// ══════════════════════════════════════════════════
+// CONFIG
+// ══════════════════════════════════════════════════
+function loadCfgUI() {
+  const c=C();
+  document.getElementById('cfg_co').value=c.co;
+  document.getElementById('cfg_addr').value=c.addr;
+  document.getElementById('cfg_days').value=c.days;
+  document.getElementById('cfg_hrs').value=c.hrs;
+  document.getElementById('cfg_ot').value=c.ot;
+  document.getElementById('cfg_late').value=c.late;
+  document.getElementById('cfg_ssoR').value=c.ssoR;
+  document.getElementById('cfg_ssoM').value=c.ssoM;
+}
+function saveCfg() {
+  cfg={
+    co:  document.getElementById('cfg_co').value||DEF_CFG.co,
+    addr:document.getElementById('cfg_addr').value,
+    days:+document.getElementById('cfg_days').value||30,
+    hrs: +document.getElementById('cfg_hrs').value||8,
+    ot:  +document.getElementById('cfg_ot').value||1.5,
+    late:+document.getElementById('cfg_late').value||100,
+    ssoR:+document.getElementById('cfg_ssoR').value||5,
+    ssoM:+document.getElementById('cfg_ssoM').value||17000,
+  };
+  save(); alert(t('cfg.saved'));
+}
+
+// ══════════════════════════════════════════════════
+// PERSIST
+// ══════════════════════════════════════════════════
+function save() {
+  localStorage.setItem('pr_emps',JSON.stringify(emps));
+  localStorage.setItem('pr_att', JSON.stringify(att));
+  localStorage.setItem('pr_prl', JSON.stringify(prl));
+  localStorage.setItem('pr_cfg', JSON.stringify(cfg));
+}
+
+// ══════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════
+initPeriod();
+setLang(lang); // applies all translations + renders
+document.getElementById('attPeriod').textContent     = periodLabel();
+document.getElementById('payrollPeriod').textContent = periodLabel();
+loadCfgUI();
+</script>
+</body>
+</html>
